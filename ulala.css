@@ -1,0 +1,227 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&display=swap');
+
+/* =========================================
+   1. RESET & TỐI ƯU HÓA MOBILE (Giữ từ code cũ)
+   ========================================= */
+* { box-sizing: border-box; }
+
+body, html {
+    margin: 0; padding: 0;
+    width: 100%; height: 100vh;
+    background-color: #E00016;
+    /* THAY TÊN ẢNH NỀN CỦA MÀY VÀO ĐÂY */
+    background-image: url('background.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+    overscroll-behavior: none; /* Chặn hiệu ứng nảy trang của trình duyệt */
+    touch-action: none; /* Khóa cuộn để vuốt mượt thẻ */
+    font-family: 'Anton', sans-serif;
+    user-select: none;
+}
+
+/* Ép ẩn toàn bộ di tích tình yêu cũ (Minecraft) */
+.background-scenery, .ground, .clouds, .tree, .house, .sun, .hearts, .buttons { 
+    display: none !important; 
+}
+
+/* =========================================
+   2. GIAO DIỆN CALLING CARD (PERSONA 5)
+   ========================================= */
+.card {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%; 
+    max-width: 500px;
+    background-color: transparent;
+    padding: 0;
+    /* Cắt góc xộc xệch */
+    clip-path: polygon(2% 0, 100% 3%, 98% 100%, 0 97%);
+    filter: drop-shadow(8px 8px 0px rgba(0,0,0,0.7)); 
+    z-index: 10;
+    max-height: 85vh;
+    display: flex; flex-direction: column;
+    filter: drop-shadow(8px 8px 0px rgba(0,0,0,0.9));
+}
+
+.card-header {
+    background-color: #E00016;
+    color: #FFF;
+    padding: 12px 20px;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 4%, 99% 100%, 1% 96%);
+    margin-bottom: 10px;
+    cursor: grab;
+    text-align: center;
+    border: 4px solid #FFF;
+    transform: rotate(-2deg); /* Nghiêng nhẹ cho ngầu */
+    touch-action: none;
+    font-family: 'P5Font', sans-serif;
+}
+
+.card-header:active { cursor: grabbing; }
+
+.card-body {
+background-color: #FFF;
+    color: #000;
+    padding: 25px 15px;
+    clip-path: polygon(1% 1%, 99% 0, 100% 99%, 0 100%);
+    border: 4px solid #000; /* Tạo viền đen cho phần giấy trắng */
+    margin-top: -5px; /* Kéo nhẹ lên cho dính liền với cái Header đỏ phía trên */
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.scroll-content p {
+    font-family: 'Permanent Marker', cursive; /* Font viết tay / cắt dán */
+    font-size: 1.6rem;
+    line-height: 1.5;
+    text-align: center;
+    color: #000;
+    transform: rotate(-1deg);
+    white-space: pre-line; /* Giữ nguyên xuống dòng của mày */
+}
+
+/* Thanh Zoom giữ từ code cũ nhưng đổi style P5 */
+.zoom-control {
+    position: fixed;
+    top: 15px; right: 15px;
+    z-index: 999;
+    background: transparent; /* Nền trong suốt hoàn toàn */
+    border: none; /* Bỏ viền luôn cho thanh thoát */
+    display: flex; 
+    align-items: center;
+    gap: 8px;
+}
+
+#zoomToggle {
+    font-size: 1.8rem; /* Phóng to icon lên cho ngón tay dễ chọt trên đt */
+    cursor: pointer;
+    /* Phép thuật: Đổ viền trắng mờ mờ để dù nằm trên nền đỏ hay nền đen vẫn nổi bần bật */
+    filter: drop-shadow(2px 2px 0px #FFF) drop-shadow(-1px -1px 0px #FFF); 
+}
+
+#zoomSlider {
+    display: none; /* Vẫn giấu đi mặc định */
+    width: 100px;
+    accent-color: #E00016; /* Đổi cái cục kéo của thanh trượt sang màu đỏ P5 cho tone-sur-tone */
+    filter: drop-shadow(2px 2px 0px #FFF); /* Viền trắng cho thanh kéo dễ nhìn */
+}
+
+/* Khi có class .show từ Javascript thêm vào thì nó hiện lên */
+#zoomSlider.show {
+    display: block; 
+}
+/* =========================================
+   3. RESPONSIVE MOBILE (Lọc từ code cũ của mày)
+   ========================================= */
+@media (max-width: 600px) {
+    .card {
+        width: 95%;
+        clip-path: polygon(1% 0, 100% 2%, 99% 100%, 0 98%);
+    }
+    .card-header {
+        font-size: 1.3rem;
+        padding: 10px;
+    }
+    .scroll-content p {
+        font-size: 1.3rem;
+    }
+    .zoom-control {
+        top: 10px; right: 10px;
+        font-size: 1rem;
+    }
+}
+@font-face {
+    font-family: 'P5Font'; /* Tên này mày tự đặt để tí gọi cho dễ */
+    src: url('p5font.ttf') format('truetype'); /* Điền ĐÚNG TÊN FILE font của mày vào đây */
+}
+#yusuke-bubbles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none; /* QUAN TRỌNG: Xuyên qua ảnh để vuốt màn hình được */
+    z-index: 1; /* Nằm bẹp dí dưới cái thiệp */
+    overflow: hidden;
+}
+/* Định dạng cho mỗi tấm ảnh Yusuke */
+.yusuke-clone {
+    position: absolute;
+    bottom: -150px; /* Nằm chờ sẵn ở dưới đáy màn hình */
+    animation: floatUp linear forwards; /* Gọi phép thuật bay lên */
+}
+
+/* Phép thuật bay từ dưới lên trên và lắc lư */
+@keyframes floatUp {
+    0% { transform: translateY(0) rotate(-15deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-120vh) rotate(20deg); opacity: 0; }
+}
+/* =========================================
+   4. STICKER KÝ TÊN GÓC THIỆP
+   ========================================= */
+.card-body {
+    position: relative; /* Cần cái này để sticker neo đúng vào góc của card-body */
+}
+
+/* Sửa lại CSS cho cái bọc sticker */
+/* =========================================
+   4. STICKER KÝ TÊN GÓC THIỆP (BẢN ÉP NẰM NGANG)
+   ========================================= */
+/* =========================================
+   4. STICKER KÝ TÊN GÓC THIỆP (TỐI ƯU MOBILE CHUẨN)
+   ========================================= */
+.signature-stickers {
+    display: flex;
+    flex-wrap: wrap; /* BẬT LẠI cái này: Thiếu chỗ là tự động rớt xuống xếp thành cụm */
+    justify-content: center; /* Căn giữa toàn bộ */
+    align-items: center;
+    gap: 12px; /* Khoảng cách giữa các cục */
+    margin-top: 40px; 
+    padding-bottom: 20px; 
+    width: 100%;
+    box-sizing: border-box; /* Ép nó không được phình to qua khỏi viền trắng */
+}
+
+.sticker {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.85rem; 
+    padding: 6px 10px;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0px rgba(0,0,0,0.9);
+    text-transform: uppercase;
+    text-align: center;
+    
+    /* 3 DÒNG MA THUẬT CHỐNG TRÀN VIỀN */
+    max-width: 95%; /* Không có cục sticker nào được phép to hơn màn hình */
+    overflow-wrap: anywhere; /* Ép mấy cái tên IG dính lẹo (không khoảng cách) phải bẻ xuống dòng */
+    word-break: break-word; 
+    
+    flex: 0 1 auto; /* Tự động co giãn theo độ dài chữ, không ép bằng nhau nữa */
+}
+
+.sticker-1 { 
+    background-color: #FFF200; 
+    color: #000;
+    transform: rotate(-4deg); 
+    z-index: 1;
+}
+
+.sticker-2 { 
+    background-color: #00E5FF; 
+    color: #000;
+    transform: rotate(3deg); 
+    z-index: 2;
+}
+
+.sticker-3 { 
+    background-color: #E00016; 
+    color: #FFF;
+    transform: rotate(-2deg); 
+    z-index: 3;
+}

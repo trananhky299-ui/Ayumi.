@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calling Card - Phantom Thieves</title>
+    <link rel="stylesheet" href="ulala.css">
+</head>
+<body>
+<audio id="p5music" loop>
+    <source src="bgm.mp3" type="audio/mpeg">
+</audio>
+<div id="yusuke-bubbles"></div>
+
+<div class="card">
+   <div class="zoom-control">
+    <span id="zoomToggle" style="cursor: pointer; font-size: 1.2rem;">🔍</span> 
+    <input type="range" id="zoomSlider" min="70" max="130" value="100">
+</div>
+    <div class="card-header">
+        <span>📝 MESSAGE_FROM_US.TXT</span>
+    </div>
+    <div class="card-body">
+        <div class="scroll-content">
+            <p>
+私たちの国、そして私たちの学校に来てくれて本当にありがとう！
+この旅行で楽しい思い出がたくさんできて、心から満足してくれていたら嬉しいな。
+
+ベトナム人として、あなたがここに遊びに来てくれて、そしてすごく楽しんでくれたみたいで本当に嬉しかったよ！それに、まさかあなたも『ペルソナ5』やアトラスのゲームが好きだなんて思わなかったから、本当に最高だった！
+
+これからもずっと連絡を取り合って、長く付き合える友達でいられたらいいな。もし私たちが日本に行く機会があったら、その時は絶対に一緒に遊ぼうね！
+
+体調には本当に気をつけて、もう病気にならないようにね！
+            </p>
+                    <div class="signature-stickers">
+            <div class="sticker sticker-1">IG-not.anhkydotcom</div>
+            <div class="sticker sticker-2">artist (Yusuke drawing) <br>- (ig)sucbinhxangcon</div>
+            <div class="sticker sticker-3">IG-conheotruutuong</div>
+        </div>
+            <div style="height: 60px;"></div>
+        </div>
+
+
+    </div>
+</div>
+
+<script>
+    // Chức năng phát nhạc khi chạm vào màn hình
+const bgm = document.getElementById("p5music");
+let isMusicPlaying = false;
+
+// Bắt sự kiện chạm hoặc click lần đầu
+document.body.addEventListener("click", startMusic);
+document.body.addEventListener("touchstart", startMusic);
+
+// Bắt sự kiện bằng mọi giá (Click, chạm, thả tay ra)
+const events = ["click", "touchstart", "touchend"];
+
+function startMusic() {
+    if (!isMusicPlaying) {
+        // Hàm play() trả về một Promise, phải có catch để điện thoại không báo lỗi ngầm
+        bgm.play().then(() => {
+            isMusicPlaying = true;
+            // Nhạc lên rồi thì gỡ hết mấy cái bẫy này ra cho nhẹ máy
+            events.forEach(event => {
+                document.removeEventListener(event, startMusic);
+            });
+        }).catch(error => {
+            console.log("Trình duyệt điện thoại vẫn đang chặn nhạc: ", error);
+        });
+    }
+}
+
+// Cài bẫy trên toàn bộ văn bản (document) thay vì chỉ window
+events.forEach(event => {
+    document.addEventListener(event, startMusic, { once: true });
+});
+// Logic kéo thả và Zoom (Đã sửa lỗi)
+const header = document.querySelector(".card-header");
+const slider = document.getElementById("zoomSlider");
+const card = document.querySelector(".card");
+let scale = 1; 
+let posX = 0, posY = 0; 
+let startX = 0, startY = 0; 
+let isDragging = false; 
+
+function updateTransform() {
+    const currentScale = slider.value / 100;
+    card.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${currentScale})`;
+}
+
+slider.addEventListener("input", updateTransform);
+
+header.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 1) {
+        isDragging = true;
+        startX = e.touches[0].clientX - posX;
+        startY = e.touches[0].clientY - posY;
+        card.style.transition = 'none';
+    }
+}, { passive: false });
+
+window.addEventListener("touchmove", (e) => {
+    if (!isDragging) return;
+    e.preventDefault(); 
+    posX = e.touches[0].clientX - startX;
+    posY = e.touches[0].clientY - startY;
+    updateTransform();
+}, { passive: false });
+
+window.addEventListener("touchend", () => {
+    isDragging = false;
+    card.style.transition = 'transform 0.1s ease-out';
+});
+
+let lastTap = 0;
+header.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    if (now - lastTap < 300) {
+        posX = 0; posY = 0;
+        slider.value = 100;
+        updateTransform();
+    }
+    lastTap = now;
+});
+
+// LOGIC ĐẺ YUSUKE
+const yusukeImages = ['yusuke.png', 'yusuke2.png'];
+
+function spawnYusuke() {
+    const container = document.getElementById('yusuke-bubbles');
+    if (!container) return;
+
+    const yusuke = document.createElement('img');
+    const randomImage = yusukeImages[Math.floor(Math.random() * yusukeImages.length)];
+    yusuke.src = randomImage; 
+    
+    yusuke.classList.add('yusuke-clone');
+
+    const size = Math.random() * 30 + 40;
+    yusuke.style.width = size + 'px';
+    yusuke.style.left = Math.random() * 90 + 'vw';
+
+    const duration = Math.random() * 8 + 10;
+    yusuke.style.animationDuration = duration + 's';
+    
+    yusuke.style.opacity = '0.4';
+
+    container.appendChild(yusuke);
+
+    setTimeout(() => {
+        yusuke.remove();
+    }, duration * 1000);
+}
+
+setInterval(spawnYusuke, 800);
+// Bật tắt thanh Zoom
+const zoomToggle = document.getElementById("zoomToggle");
+// Biến zoomSlider nãy mày khai báo rồi nên không cần khai báo lại nữa đâu nhé, 
+// chỉ cần thêm dòng sự kiện click này thôi:
+zoomToggle.addEventListener("click", () => {
+    slider.classList.toggle("show");
+});
+</script>
+
+</body>
+</html>
